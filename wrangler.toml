@@ -1,0 +1,8 @@
+name = "afrobeats-and-happiness"
+pages_build_output_dir = "public"
+compatibility_date = "2025-09-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aah-signups"
+database_id = "701883d4-3228-4a04-a3a4-a08f40b3bbeb"

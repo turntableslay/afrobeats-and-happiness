@@ -1,0 +1,88 @@
+<div class="form-col" id="join">
+  <svg class="card-stamp" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs><circle cx="100" cy="100" r="98" fill="#170F10"/><text font-family="Archivo, sans-serif" font-weight="900" font-size="17" letter-spacing="3.2" fill="#FFF8EE"><textPath href="#ring">THE HAPPY LIST · THE HAPPY LIST ·</textPath></text><circle cx="100" cy="100" r="48" fill="#F6CE2E" stroke="#170F10" stroke-width="4"/><ellipse cx="83" cy="90" rx="6" ry="10" fill="#170F10"/><path d="M110 92 Q117 84 124 92" fill="none" stroke="#170F10" stroke-width="7" stroke-linecap="round"/><path d="M76 108 Q100 134 124 108" fill="none" stroke="#170F10" stroke-width="7" stroke-linecap="round"/></svg>
+  <div class="card">
+    <form id="step1" class="step" novalidate>
+      <div>
+        <h2 class="display">Join the Happy List</h2>
+        <p class="note">Be first to know when we land in your city. RSVP links and early tickets go to the list first.</p>
+      </div>
+      <div class="field">
+        <label for="city">Your city</label>
+        <select id="city" name="city" class="select" required aria-describedby="city-err"><option value="">Choose your city</option></select>
+        <div class="err" id="city-err" aria-live="polite"></div>
+      </div>
+      <div class="field" id="writein-field" hidden>
+        <label for="writein">City and state</label>
+        <input id="writein" name="writein" class="input" type="text" autocomplete="address-level2" placeholder="e.g. Raleigh, NC" maxlength="60" aria-describedby="writein-err">
+        <div class="err" id="writein-err" aria-live="polite"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="first">First name</label>
+          <input id="first" name="first" class="input" type="text" autocomplete="given-name" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" class="input" type="email" inputmode="email" autocomplete="email" required aria-describedby="email-err" maxlength="254">
+          <div class="err" id="email-err" aria-live="polite"></div>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="age" name="age" required aria-describedby="age-err"> I'm 21 or older.</label>
+      <div class="err" id="age-err" aria-live="polite"></div>
+      <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <button class="btn" type="submit" id="step1-btn">Join the Happy List</button>
+      <div class="err" id="step1-err" role="alert"></div>
+      <p class="fine">Free. Unsubscribe any time. <a href="index.html#faq-privacy">How we use your info</a>.</p>
+    </form>
+
+    <form id="step2" class="step" novalidate hidden>
+      <div class="progress" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+      <div>
+        <h2 class="display">You're in for <span id="s2-city">your city</span></h2>
+        <p class="note">Want texts too? RSVP spots go fast, and texts land first. Optional.</p>
+      </div>
+      <div class="field">
+        <label for="phone">Mobile <span class="opt">(optional)</span></label>
+        <input id="phone" name="phone" class="input" type="tel" autocomplete="tel" maxlength="20" aria-describedby="phone-err">
+        <div class="err" id="phone-err" aria-live="polite"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="sms" name="sms"> Text me RSVP links, ticket drops and event news from Afrobeats &amp; Happiness. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</label>
+      <div class="row2">
+        <div class="field">
+          <label for="bmonth">Birthday month <span class="opt">(optional)</span></label>
+          <select id="bmonth" name="bmonth" class="select"><option value="">Choose</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+        </div>
+        <div class="field">
+          <label for="heard">How'd you find us?</label>
+          <select id="heard" name="heard" class="select"><option value="">Choose</option><option>Instagram</option><option>TikTok</option><option>A friend</option><option>Been to a party</option><option>A DJ or artist</option><option>An ad</option><option>Somewhere else</option></select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" type="button" id="skip">Skip</button>
+        <button class="btn" type="submit" id="step2-btn">Save</button>
+      </div>
+      <div class="err" id="step2-err" role="alert"></div>
+    </form>
+
+    <div id="step3" class="step" hidden aria-live="polite">
+      <div class="progress" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <svg class="done-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#F6CE2E" stroke="#170F10" stroke-width="4"/><path d="M37 48 L27 38 A5.5 5.5 0 0 1 37 32 A5.5 5.5 0 0 1 47 38 Z" fill="#E8392F"/><path d="M63 48 L53 38 A5.5 5.5 0 0 1 63 32 A5.5 5.5 0 0 1 73 38 Z" fill="#E8392F"/><path d="M28 57 Q50 82 72 57" fill="none" stroke="#170F10" stroke-width="6" stroke-linecap="round"/></svg>
+      <h2 class="display">You're on the list<span id="s3-name"></span>.</h2>
+      <p class="note">More signups from your city means we get there sooner. Send this to your people.</p>
+      <div class="field">
+        <label for="share-url">Your invite link</label>
+        <div class="share-link">
+          <input id="share-url" class="input" type="text" readonly>
+          <button class="btn btn-sm" type="button" id="copy" style="width:auto;min-height:48px">Copy</button>
+        </div>
+      </div>
+      <div class="share-btns">
+        <a class="btn btn-ghost" id="sms-share" href="#">Text the group chat</a>
+        <button class="btn btn-ghost" type="button" id="native-share" hidden>Share</button>
+        <a class="btn btn-ghost" href="https://www.instagram.com/afrobeatsandhappiness/" target="_blank" rel="noopener">Follow on Instagram</a>
+      </div>
+      <div class="notice" id="preview-note" hidden>Preview mode: this signup wasn't saved. Signups save once the site is deployed.</div>
+      <button class="btn btn-ghost" type="button" id="again">Add someone else</button>
+    </div>
+  </div>
+</div>
