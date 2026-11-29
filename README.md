@@ -1,6 +1,6 @@
 # Afrobeats & Happiness — site
 
-Promotional site (home + events pages) for the Afrobeats & Happiness party, built for **GitHub + Cloudflare Pages** with a **D1** database. Its main job: grow the Happy List by city, so you know where to go next. It also takes section and birthday requests.
+Promotional site (home + events pages) for the Afrobeats & Happiness party, built for **GitHub + Cloudflare** (Worker with static assets) with a **D1** database. Its main job: grow the Happy List by city, so you know where to go next. It also takes section and birthday requests.
 
 ```
 public/                  <- what Cloudflare Pages serves (built by build.py; don't edit by hand)
@@ -11,12 +11,13 @@ src/
   assets/data/events.js  <- THE EVENT LIST: edit this to add a party
   assets/css/site.css    <- all styles
   assets/js/site.js      <- events rendering, Happy List form, booking form
+worker/index.js          <- Worker entry: serves public/, routes /api/*
 functions/api/
   signup.js              <- POST /api/signup   (Happy List + optional details)
   inquiry.js             <- POST /api/inquiry  (section & birthday requests)
   results.js             <- GET  /api/results  (admin summary JSON, or CSV exports)
 schema.sql               <- D1 tables
-wrangler.toml            <- Pages + D1 binding (add your database_id)
+wrangler.toml            <- Worker config, static assets, D1 binding
 build.py                 <- rebuilds public/ from src/ and images/
 tools/make_world_map.py  <- regenerates images/world-dots.svg (the drifting map in "Want us in your city?")
 ```
@@ -46,18 +47,23 @@ Sections are sold on Eventbrite. Each event's `tickets` link (its Eventbrite pag
 
 Spam protection: hidden honeypot field + server-side validation. Add Cloudflare Turnstile later if bots show up.
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Worker + static assets)
+
+The site runs as a Cloudflare **Worker**: `worker/index.js` serves `public/` and routes `/api/*` to the handlers in `functions/api/`. `wrangler.toml` holds the config and the D1 binding.
 
 Already done:
-- D1 database **`aah-signups`** created (id `701883d4-3228-4a04-a3a4-a08f40b3bbeb`) with the `signups` and `inquiries` tables.
-- `wrangler.toml` points the `DB` binding at it and sets `public` as the output folder, so Pages picks both up automatically.
+- D1 database **`aah-signups`** (id `701883d4-3228-4a04-a3a4-a08f40b3bbeb`) with the `signups` and `inquiries` tables.
+- GitHub repo connected to a Cloudflare Worker that builds on every push to `main`.
 
-To finish (dashboard, about 5 minutes):
-1. Cloudflare → **Workers & Pages → Create → Pages → Connect to Git** → choose `turntableslay/afrobeats-and-happiness`.
-2. Production branch `main` · Framework preset **None** · Build command *(leave empty)* · Build output directory **`public`** → **Save and Deploy**.
-3. Project → **Settings → Variables and Secrets** → add `ADMIN_TOKEN` as an **encrypted secret** (24+ random characters). Optional: `NOTIFY_WEBHOOK` for booking-request alerts. Redeploy after adding them.
-4. Check **Settings → Bindings** shows D1 `DB → aah-signups`. If not, add it there.
-5. **Custom domains** → add the site's domain. Then set `CONFIG.siteUrl` in `src/assets/js/site.js` so invite links use it, run `python3 build.py`, commit and push.
+Worker build settings (Settings → Build):
+- Build command: *(empty)*
+- Deploy command: `npx wrangler deploy`
+- Root directory: `/`
+- The Worker's name in Cloudflare must match `name` in `wrangler.toml` (`afrobeats-and-happiness`).
+
+After the first successful deploy:
+1. Settings → **Variables and Secrets** → add `ADMIN_TOKEN` as a **Secret** (24+ random characters). Optional: `NOTIFY_WEBHOOK`.
+2. Settings → **Domains & Routes** → add the custom domain. Then set `CONFIG.siteUrl` in `src/assets/js/site.js`, run `python3 build.py`, commit and push.
 
 Every push to `main` redeploys. Always run `python3 build.py` before committing so `public/` matches `src/`.
 
@@ -78,7 +84,7 @@ The CSVs import straight into HubSpot, Airtable or an email/SMS platform. Only t
 ```
 npx wrangler d1 execute aah-signups --local --file schema.sql
 echo "ADMIN_TOKEN=local-test-token-change-me-123456" > .dev.vars
-npx wrangler pages dev public
+npx wrangler dev
 ```
 
 ## Before launch, confirm
