@@ -3,7 +3,7 @@
 Promotional site (home + events pages) for the Afrobeats & Happiness party, built for **GitHub + Cloudflare** (Worker with static assets) with a **D1** database. Its main job: grow the Happy List by city, so you know where to go next. It also takes section and birthday requests.
 
 ```
-public/                  <- what Cloudflare Pages serves (built by build.py; don't edit by hand)
+public/                  <- what Cloudflare serves (built by build.py; don't edit by hand)
 src/
   index.body.html        <- home page content
   events.body.html       <- events page content (Upcoming / Past tabs)
