@@ -26,7 +26,7 @@ const og = `<html><head><style>${css}
 .genres{font-family:'DM Mono';font-size:24px;letter-spacing:.12em;color:#F6CE2E;text-transform:uppercase}
 .cta{align-self:flex-start;display:inline-flex;align-items:center;gap:14px;height:68px;padding:0 30px;border-radius:999px;background:#F6CE2E;color:#170F10;font-stretch:125%;font-weight:900;font-size:26px;text-transform:uppercase}
 .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,248,238,.07) 1.6px,transparent 2px);background-size:24px 24px}
-</style></head><body><div class="wrap"><div class="collage"><img src="${img('hot-girl-club.jpg')}"><img src="${img('gold-dress.jpg')}"><img src="${img('staircase.jpg')}"></div><div class="fade"></div><div class="dots"></div>
+</style></head><body><div class="wrap"><div class="collage"><img src="${img('yellow-crop-top.jpg')}"><img src="${img('four-friends.jpg')}"><img src="${img('black-corset-locs.jpg')}"></div><div class="fade"></div><div class="dots"></div>
 <div class="copy">${logo(92)}<div class="genres">Afrobeats · R&amp;B · Amapiano · Dancehall</div><div class="cta">${smiley(40, '#170F10', '#F6CE2E')}Join the Happy List</div></div></div></body></html>`;
 const icon = (s, r) => `<html><head><style>${css}body{background:transparent}.i{width:${s}px;height:${s}px;border-radius:${r}px;background:#170F10;display:flex;align-items:center;justify-content:center}</style></head><body><div class="i">${smiley(Math.round(s * 0.78))}</div></body></html>`;
 (async () => {
