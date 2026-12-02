@@ -176,12 +176,24 @@ section.band{padding-block:clamp(64px,8vw,100px)}
 .genres-grid .n{font-family:var(--mono);font-size:13px}
 
 /* Gallery */
-.mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.mosaic img{width:100%;height:100%;object-fit:cover;object-position:center 25%;border-radius:16px;display:block}
-.mosaic .big{grid-column:span 2}
-.mosaic img:not(.big){aspect-ratio:4/5}
+/* Scrolling photo gallery: full-bleed native scroller with snap points */
+.gal-controls{display:flex;align-items:center;gap:10px}
+.gal-controls .link-arrow{margin-right:8px}
+.gal-btn{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:0;background:var(--plate);color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;transition:background .12s ease,color .12s ease,opacity .12s ease}
+.gal-btn:hover:not([disabled]){background:var(--yellow);color:var(--ink);box-shadow:none}
+.gal-btn[disabled]{opacity:.35;cursor:default}
+.gal-track{--gutter:max(16px,env(safe-area-inset-left,0px),calc((100vw - 1200px) / 2 + 16px));display:flex;gap:14px;margin-inline:calc(50% - 50vw);padding:4px var(--gutter) 6px;scroll-padding-inline:var(--gutter);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-track:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+.gal-item{flex:none;margin:0;height:clamp(340px,40vw,540px);aspect-ratio:4/5;scroll-snap-align:start;border-radius:18px;overflow:hidden;background:var(--plate)}
+.gal-item.wide{aspect-ratio:5/4}
+.gal-item img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .5s ease}
+.gal-item:hover img{transform:scale(1.03)}
+.gal-progress{height:4px;margin-top:18px;border-radius:999px;background:var(--plate-2);overflow:hidden}
+.gal-progress span{display:block;height:100%;width:20%;border-radius:inherit;background:var(--yellow);transform-origin:left;transition:width .15s ease}
+.tag-tile{margin-top:28px}
 /* "Dress to be seen" banner: full-width row under the photos */
-.tag-tile{grid-column:1 / -1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px 28px;padding:clamp(20px,3vw,32px) clamp(20px,3.4vw,40px);border-radius:16px;background:var(--yellow);color:var(--ink)}
+.tag-tile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px 28px;padding:clamp(20px,3vw,32px) clamp(20px,3.4vw,40px);border-radius:16px;background:var(--yellow);color:var(--ink)}
 .tag-face{width:clamp(48px,6vw,68px);height:auto;flex:none}
 .tag-copy{display:flex;flex-direction:column;gap:6px;min-width:0}
 .tag-head{margin:0;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(24px,3vw,38px);line-height:1;text-transform:uppercase;text-wrap:balance}
@@ -269,10 +281,11 @@ footer small{display:block;margin-top:16px;color:var(--dim);font-size:13px}
   .vip .wrap,.join-band .wrap{grid-template-columns:minmax(0,1fr)}
   .ev{grid-template-columns:auto minmax(0,1fr)}
   .ev-cta{grid-column:1 / -1;justify-content:flex-start}
-  .mosaic{grid-template-columns:1fr 1fr;gap:10px}
-  .mosaic .big{grid-column:1 / -1;aspect-ratio:5/4}
+  .gal-item{height:min(460px,72vw * 1.25)}
+  .gal-item.wide{height:min(460px,72vw * 1.25)}
+  .gal-track{gap:10px}
   .sticky-cta{display:block}
   .hide-sm{display:none}
 }
 @media (max-width:520px){.genres-grid{grid-template-columns:minmax(0,1fr)}.genres-grid > div{min-height:0}.genres-grid h3{margin-top:4px}.ev{padding:16px;gap:14px 16px}.ev-date{width:68px;height:68px}.ev-date b{font-size:27px}.ev-cta .btn{flex:1}}
-@media (max-width:420px){.book-row{grid-template-columns:auto minmax(0,1fr)}.card .book-row .btn{grid-column:1 / -1;width:100%}.row2{grid-template-columns:1fr}.share-btns{grid-template-columns:1fr}.brand{font-size:12px}.brand svg{width:26px;height:26px}.site-head .btn-sm{padding:0 14px;font-size:12px}.tab{padding:0 14px}}
+@media (max-width:420px){.gal-controls .link-arrow{display:none}.gal-btn{width:46px;height:46px}.book-row{grid-template-columns:auto minmax(0,1fr)}.card .book-row .btn{grid-column:1 / -1;width:100%}.row2{grid-template-columns:1fr}.share-btns{grid-template-columns:1fr}.brand{font-size:12px}.brand svg{width:26px;height:26px}.site-head .btn-sm{padding:0 14px;font-size:12px}.tab{padding:0 14px}}

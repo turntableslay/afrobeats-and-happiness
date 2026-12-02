@@ -285,6 +285,43 @@
     if (qd) upcoming.forEach(function (e) { var o = document.createElement('option'); o.value = place(e) + ' · ' + e.date; o.textContent = place(e) + ' · ' + fmt(e.d, { weekday: 'short', month: 'short', day: 'numeric' }); qd.insertBefore(o, qd.lastElementChild); });
   }
 
+  // ---------- Scrolling gallery ----------
+  var track = $('gal-track');
+  if (track) {
+    var prev = $('gal-prev'), next = $('gal-next'), bar = $('gal-bar');
+    var items = Array.prototype.slice.call(track.querySelectorAll('.gal-item'));
+    var maxScroll = function () { return track.scrollWidth - track.clientWidth; };
+    var sync = function () {
+      var m = maxScroll(), x = Math.abs(track.scrollLeft);
+      if (prev) prev.disabled = x <= 2;
+      if (next) next.disabled = x >= m - 2;
+      if (bar) bar.style.width = (m > 0 ? Math.max(12, Math.min(100, (track.clientWidth + x) / track.scrollWidth * 100)) : 100) + '%';
+    };
+    var step = function (dir) {
+      var box = track.getBoundingClientRect();
+      var edge = box.left + (parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0);
+      var current = -1, visible = 0;
+      items.forEach(function (it, i) {
+        var r = it.getBoundingClientRect();
+        if (current < 0 && r.left >= edge - 8) current = i;
+        if (r.left >= edge - 8 && r.right <= box.right + 8) visible++;
+      });
+      if (current < 0) current = items.length - 1;
+      var idx = Math.max(0, Math.min(items.length - 1, current + dir * Math.max(1, visible)));
+      track.scrollTo({ left: track.scrollLeft + items[idx].getBoundingClientRect().left - edge, behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+    if (prev) prev.addEventListener('click', function () { step(-1); });
+    if (next) next.addEventListener('click', function () { step(1); });
+    track.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); }
+    });
+    var ticking = false;
+    track.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; sync(); }); } }, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
   // ---------- Sticky CTA (phones) ----------
   var sticky = $('sticky-cta'), joinBox = $('join'), heroEl = document.querySelector('.pitch, .page-hero');
   if (sticky && joinBox && heroEl && 'IntersectionObserver' in window) {
