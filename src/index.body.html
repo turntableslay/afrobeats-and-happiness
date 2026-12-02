@@ -54,11 +54,11 @@
       <h2 class="display" id="gallery-title">Past parties</h2>
       <div class="gal-controls">
         <a class="link-arrow" href="events.html#past">See past events</a>
-        <button class="gal-btn" type="button" id="gal-prev" aria-controls="gal-track" aria-label="Previous photos"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="gal-btn" type="button" id="gal-next" aria-controls="gal-track" aria-label="Next photos"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="gal-btn" type="button" id="gal-toggle" aria-controls="gal-track" aria-pressed="false" aria-label="Pause photo scroll" hidden><svg class="i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><svg class="i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
       </div>
     </div>
-    <div class="gal-track" id="gal-track" role="region" aria-label="Past party photos. Scroll sideways or use the arrow buttons." tabindex="0">
+    <div class="gal-marquee" id="gal-marquee" role="region" aria-label="Past party photos" tabindex="0">
+      <div class="gal-track" id="gal-track">
         <figure class="gal-item wide"><img src="images/crew-string-lights.jpg" alt="Six friends smiling under string lights at an outdoor Afrobeats &amp; Happiness party" width="1100" height="880" decoding="async"></figure>
         <figure class="gal-item"><img src="images/yellow-crop-top.jpg" alt="Guest in a yellow crop top, glasses and long red curls" width="880" height="1100" decoding="async"></figure>
         <figure class="gal-item"><img src="images/black-corset-locs.jpg" alt="Smiling guest with locs in a black corset under red neon" width="880" height="1100" decoding="async"></figure>
@@ -74,7 +74,7 @@
         <figure class="gal-item"><img src="images/staircase.jpg" alt="Two friends posing together by a staircase" width="720" height="900" loading="lazy" decoding="async"></figure>
         <figure class="gal-item"><img src="images/dance-floor-crowd.jpg" alt="Crowd dancing with hands up on a packed Afrobeats &amp; Happiness dance floor" width="880" height="1100" loading="lazy" decoding="async"></figure>
     </div>
-    <div class="gal-progress" aria-hidden="true"><span id="gal-bar"></span></div>
+    </div>
   <div class="tag-tile">
       <svg class="tag-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#170F10"/><rect x="20" y="30" width="26" height="17" rx="7" fill="#F6CE2E"/><rect x="54" y="30" width="26" height="17" rx="7" fill="#F6CE2E"/><rect x="44" y="34" width="12" height="4" fill="#F6CE2E"/><path d="M30 59 Q50 80 70 59" fill="none" stroke="#F6CE2E" stroke-width="6" stroke-linecap="round"/></svg>
       <div class="tag-copy">
