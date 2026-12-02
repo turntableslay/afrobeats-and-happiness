@@ -169,6 +169,11 @@ fills = {
 
 if out.exists(): shutil.rmtree(out)
 out.mkdir()
+# Version stamps so every deploy loads fresh CSS/JS instead of a cached copy
+import hashlib
+def stamp(*paths): return hashlib.sha1(b''.join(x.read_bytes() for x in paths)).hexdigest()[:10]
+VER = {'css/site.css': stamp(src / 'assets' / 'css' / 'site.css'), 'js/site.js': stamp(src / 'assets' / 'js' / 'site.js'),
+       'data/events.js': stamp(src / 'assets' / 'data' / 'events.json')}
 for name, p in pages.items():
     head = part('head.html')
     for k, v in {'{{TITLE}}': esc(p['title']), '{{OG_TITLE}}': esc(p['og_title']), '{{DESC}}': esc(p['desc']), '{{CANONICAL}}': p['canonical'],
@@ -178,6 +183,7 @@ for name, p in pages.items():
     body = (src / p['body']).read_text().replace('{{JOIN}}', part('join.html'))
     doc = head + body + part('footer.html')
     for k, v in fills.items(): doc = doc.replace(k, v)
+    for f, h in VER.items(): doc = doc.replace(f + '"', f + '?v=' + h + '"')
     if not PREVIEW:
         doc = doc.replace('href="events.html', 'href="/events').replace('href="index.html', 'href="/')
         doc = doc.replace('href="css/', 'href="/css/').replace('src="js/', 'src="/js/').replace('src="data/', 'src="/data/') \
