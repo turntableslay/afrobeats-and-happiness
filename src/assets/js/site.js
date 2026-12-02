@@ -285,6 +285,80 @@
     if (qd) upcoming.forEach(function (e) { var o = document.createElement('option'); o.value = place(e) + ' · ' + e.date; o.textContent = place(e) + ' · ' + fmt(e.d, { weekday: 'short', month: 'short', day: 'numeric' }); qd.insertBefore(o, qd.lastElementChild); });
   }
 
+  // ---------- Interactive city map ----------
+  var mapPins = $('map-pins'), mapCard = $('map-card'), XY = window.AAH_CITY_XY || {};
+  if (mapPins && mapCard) {
+    var SMILEY = '<svg class="pin-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#F6CE2E" stroke="#170F10" stroke-width="6"/><rect x="20" y="30" width="26" height="17" rx="7" fill="#170F10"/><rect x="54" y="30" width="26" height="17" rx="7" fill="#170F10"/><rect x="44" y="34" width="12" height="4" fill="#170F10"/><path d="M30 59 Q50 80 70 59" fill="none" stroke="#170F10" stroke-width="7" stroke-linecap="round"/></svg>';
+    var shortDate = function (e) { return fmt(e.d, { weekday: 'short', month: 'short', day: 'numeric' }); };
+    var mmdd = function (e) { return String(e.d.getMonth() + 1).padStart(2, '0') + '.' + String(e.d.getDate()).padStart(2, '0'); };
+    var spots = [], seen = {};
+    upcoming.forEach(function (e) { if (!seen[e.city]) { seen[e.city] = 1; spots.push({ kind: 'up', city: e.city, e: e }); } });
+    past.forEach(function (e) { if (!seen[e.city]) { seen[e.city] = 1; spots.push({ kind: 'past', city: e.city, e: e }); } });
+    CITIES.forEach(function (c) { if (!seen[c]) { seen[c] = 1; spots.push({ kind: 'wish', city: c }); } });
+    spots = spots.filter(function (s) { return XY[s.city]; });
+
+    var showCard = function (s) {
+      mapCard.textContent = '';
+      var cta = el('div', 'mc-cta');
+      if (s.kind === 'up') {
+        var n = daysUntil(s.e.d);
+        mapCard.appendChild(el('p', 'mc-kicker', shortDate(s.e) + ' · ' + whenLabel(n)));
+        mapCard.appendChild(el('h3', 'mc-city', place(s.e)));
+        mapCard.appendChild(el('p', 'mc-venue', s.e.venueName || s.e.venue));
+        cta.appendChild(link('Tickets & sections', ticketUrl(s.e), 'btn', true));
+        cta.appendChild(link('Add to calendar', calUrl(s.e), 'btn btn-ghost', true));
+      } else if (s.kind === 'past') {
+        mapCard.appendChild(el('p', 'mc-kicker', 'Last party · ' + shortDate(s.e)));
+        mapCard.appendChild(el('h3', 'mc-city', place(s.e)));
+        mapCard.appendChild(el('p', 'mc-venue', 'No new date yet. Happy List members hear first.'));
+        var j = link('Get the next ' + s.city + ' date', '#join', 'btn'); j.setAttribute('data-join-city', s.city); cta.appendChild(j);
+      } else {
+        mapCard.appendChild(el('p', 'mc-kicker', 'Not on the map yet'));
+        mapCard.appendChild(el('h3', 'mc-city', s.city));
+        mapCard.appendChild(el('p', 'mc-venue', 'Enough signups and we pull up. Vote with the Happy List.'));
+        var v = link('Vote for ' + s.city, '#join', 'btn'); v.setAttribute('data-join-city', s.city); cta.appendChild(v);
+      }
+      mapCard.appendChild(cta);
+    };
+
+    var nodes = [], active = null;
+    var select = function (i) {
+      if (active === i) return; active = i;
+      nodes.forEach(function (n, k) { n.classList.toggle('is-active', k === i); });
+      showCard(spots[i]);
+    };
+    var defaultIdx = 0;
+    mapPins.textContent = '';
+    spots.forEach(function (s, i) {
+      var xy = XY[s.city], node;
+      if (s.kind === 'up') {
+        node = link('', ticketUrl(s.e), 'pin up', true);
+        node.innerHTML = SMILEY;
+        node.setAttribute('aria-label', s.city + ', ' + shortDate(s.e) + ': tickets and sections');
+      } else {
+        node = el('button', 'pin ' + s.kind); node.type = 'button';
+        node.setAttribute('aria-label', s.kind === 'past' ? s.city + ': past party, get the next date' : s.city + ': no date yet, vote it in');
+        node.addEventListener('click', function () { select(i); });
+      }
+      if (xy[0] > 78) node.classList.add('flip');
+      node.style.setProperty('--x', xy[0] + '%'); node.style.setProperty('--y', xy[1] + '%');
+      var lab = el('span', 'pin-label', s.city);
+      if (s.kind !== 'wish') lab.appendChild(el('b', '', s.kind === 'up' ? mmdd(s.e) : 'Past'));
+      node.appendChild(lab);
+      node.addEventListener('mouseenter', function () { select(i); });
+      node.addEventListener('focus', function () { select(i); });
+      mapPins.appendChild(node); nodes.push(node);
+    });
+    if (spots.length) {
+      if (spots[0].kind !== 'up') {
+        mapCard.textContent = '';
+        mapCard.appendChild(el('p', 'mc-kicker', 'No dates on the map yet'));
+        mapCard.appendChild(el('h3', 'mc-city', 'Your city could be next'));
+        var cj = el('div', 'mc-cta'); cj.appendChild(link('Join the Happy List', '#join', 'btn')); mapCard.appendChild(cj);
+      } else select(defaultIdx);
+    }
+  }
+
   // ---------- Auto-scrolling gallery ----------
   var marquee = $('gal-marquee'), galToggle = $('gal-toggle');
   var galTracks = marquee ? Array.prototype.slice.call(marquee.querySelectorAll('.gal-track')) : [];

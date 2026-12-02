@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=DM+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=81273671b1">
+<link rel="stylesheet" href="/css/site.css?v=f290c40801">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -416,14 +416,18 @@
   </div>
 </section>
 
-<section class="band city-band" aria-labelledby="city-title">
-  <div class="world-map" aria-hidden="true"></div>
-  <div class="wrap">
-    <div>
-      <h2 class="display" id="city-title">Want us in<br>your city?</h2>
-      <p>The Happy List decides where we go next. More signups, sooner party.</p>
+<section class="band map-band" id="cities" aria-labelledby="city-title">
+  <div class="wrap map-grid">
+    <div class="map-copy">
+      <h2 class="display" id="city-title">Pick your<br>city</h2>
+      <p>Tap a smiley for tickets. Not on the map yet? Vote your city in.</p>
+      <div class="map-card" id="map-card" aria-live="polite"><p class="mc-kicker">Next up · Sat Dec 19</p><h3 class="mc-city">Austin, TX</h3><p class="mc-venue">Twins Nightclub</p><div class="mc-cta"><a class="btn" href="https://www.eventbrite.com/o/culture-curators-18451732276" target="_blank" rel="noopener">Tickets &amp; sections</a><a class="btn btn-ghost" href="/events#upcoming">All events</a></div></div>
     </div>
-    <a class="btn btn-dark" href="#join">Join the Happy List</a>
+    <div class="map-stage" id="map-stage">
+      <img class="map-dots" src="/images/us-dots.svg" alt="" width="1000" height="620" loading="lazy" decoding="async">
+      <div class="map-pins" id="map-pins" role="group" aria-label="Party cities on a map of the US"><a class="pin up" href="https://www.eventbrite.com/o/culture-curators-18451732276" target="_blank" rel="noopener" data-city="Austin" style="--x:47.66%;--y:79.77%" aria-label="Austin, Sat Dec 19: tickets and sections"><svg class="pin-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#F6CE2E" stroke="#170F10" stroke-width="6"/><rect x="20" y="30" width="26" height="17" rx="7" fill="#170F10"/><rect x="54" y="30" width="26" height="17" rx="7" fill="#170F10"/><rect x="44" y="34" width="12" height="4" fill="#170F10"/><path d="M30 59 Q50 80 70 59" fill="none" stroke="#170F10" stroke-width="7" stroke-linecap="round"/></svg><span class="pin-label">Austin<b>12.19</b></span></a><a class="pin up" href="https://www.eventbrite.com/o/culture-curators-18451732276" target="_blank" rel="noopener" data-city="Phoenix" style="--x:21.43%;--y:64.28%" aria-label="Phoenix, Sat Dec 26: tickets and sections"><svg class="pin-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#F6CE2E" stroke="#170F10" stroke-width="6"/><rect x="20" y="30" width="26" height="17" rx="7" fill="#170F10"/><rect x="54" y="30" width="26" height="17" rx="7" fill="#170F10"/><rect x="44" y="34" width="12" height="4" fill="#170F10"/><path d="M30 59 Q50 80 70 59" fill="none" stroke="#170F10" stroke-width="7" stroke-linecap="round"/></svg><span class="pin-label">Phoenix<b>12.26</b></span></a></div>
+      <ul class="map-key" aria-hidden="true"><li><i class="k-up"></i>Upcoming</li><li><i class="k-past"></i>Past party</li><li><i class="k-wish"></i>Vote it in</li></ul>
+    </div>
   </div>
 </section>
 
@@ -510,7 +514,7 @@
   </div>
 </footer>
 <div class="sticky-cta" id="sticky-cta"><a class="btn" href="#join">Join the Happy List</a></div>
-<script src="/data/events.js?v=90ca7e0090"></script>
-<script src="/js/site.js?v=4e219e0fdf"></script>
+<script src="/data/events.js?v=1def5a62a5"></script>
+<script src="/js/site.js?v=97f226f9b2"></script>
 </body>
 </html>

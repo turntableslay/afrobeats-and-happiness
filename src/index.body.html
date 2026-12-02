@@ -88,14 +88,18 @@
   </div>
 </section>
 
-<section class="band city-band" aria-labelledby="city-title">
-  <div class="world-map" aria-hidden="true"></div>
-  <div class="wrap">
-    <div>
-      <h2 class="display" id="city-title">Want us in<br>your city?</h2>
-      <p>The Happy List decides where we go next. More signups, sooner party.</p>
+<section class="band map-band" id="cities" aria-labelledby="city-title">
+  <div class="wrap map-grid">
+    <div class="map-copy">
+      <h2 class="display" id="city-title">Pick your<br>city</h2>
+      <p>Tap a smiley for tickets. Not on the map yet? Vote your city in.</p>
+      <div class="map-card" id="map-card" aria-live="polite">{{MAP_CARD}}</div>
     </div>
-    <a class="btn btn-dark" href="#join">Join the Happy List</a>
+    <div class="map-stage" id="map-stage">
+      <img class="map-dots" src="images/us-dots.svg" alt="" width="1000" height="620" loading="lazy" decoding="async">
+      <div class="map-pins" id="map-pins" role="group" aria-label="Party cities on a map of the US">{{MAP_PINS}}</div>
+      <ul class="map-key" aria-hidden="true"><li><i class="k-up"></i>Upcoming</li><li><i class="k-past"></i>Past party</li><li><i class="k-wish"></i>Vote it in</li></ul>
+    </div>
   </div>
 </section>
 

@@ -10,6 +10,7 @@ src/
   404.body.html          <- not-found page
   partials/              <- shared head + header, Happy List card, footer
   assets/data/events.json <- THE EVENT LIST: edit this to add a party
+  assets/data/city-xy.json <- map pin positions (% of the US map) for ~50 cities; add one if a new city has no pin
   assets/css/site.css    <- all styles
   assets/js/site.js      <- events rendering, Happy List form, booking form
 worker/index.js          <- Worker entry: serves public/, routes /api/*
