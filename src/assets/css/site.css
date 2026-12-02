@@ -184,16 +184,17 @@ section.band{padding-block:clamp(64px,8vw,100px)}
 .gal-btn .i-play,.gal-btn[aria-pressed="true"] .i-pause{display:none}
 .gal-btn[aria-pressed="true"] .i-play{display:block}
 /* Auto-scrolling photo strip. Without JS or with reduced motion it stays a swipeable row. */
-.gal-marquee{--gap:14px;margin-inline:calc(50% - 50vw);overflow-x:auto;scrollbar-width:none;padding:4px 0 6px}
+.gal-marquee{--gap:14px;display:flex;flex-direction:column;gap:var(--gap);margin-inline:calc(50% - 50vw);overflow-x:auto;scrollbar-width:none;padding:4px 0 6px}
 .gal-marquee::-webkit-scrollbar{display:none}
 .gal-marquee:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
 .gal-track{display:flex;gap:var(--gap);width:max-content;padding-inline:max(16px,calc((100vw - 1200px) / 2 + 16px))}
 .gal-marquee.is-moving{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.gal-marquee.is-moving .gal-track{padding:0 var(--gap) 0 0;animation:gal-scroll var(--dur,80s) linear infinite;will-change:transform}
+.gal-marquee.is-moving .gal-track{padding:0 var(--gap) 0 0;animation:gal-scroll var(--dur,120s) linear infinite;will-change:transform}
+.gal-marquee.is-moving .gal-rev{animation-direction:reverse}
 .gal-marquee.is-paused .gal-track,.gal-marquee.is-off .gal-track,.gal-marquee.is-moving:focus-within .gal-track{animation-play-state:paused}
 @media (hover:hover){.gal-marquee.is-moving:hover .gal-track{animation-play-state:paused}}
 @keyframes gal-scroll{to{transform:translate3d(-50%,0,0)}}
-.gal-item{flex:none;margin:0;height:clamp(300px,32vw,460px);aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--plate)}
+.gal-item{flex:none;margin:0;height:clamp(230px,24vw,350px);aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--plate)}
 .gal-item.wide{aspect-ratio:5/4}
 .gal-item img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .5s ease}
 .gal-item:hover img{transform:scale(1.04)}
@@ -287,7 +288,7 @@ footer small{display:block;margin-top:16px;color:var(--dim);font-size:13px}
   .vip .wrap,.join-band .wrap{grid-template-columns:minmax(0,1fr)}
   .ev{grid-template-columns:auto minmax(0,1fr)}
   .ev-cta{grid-column:1 / -1;justify-content:flex-start}
-  .gal-item{height:clamp(260px,68vw,360px)}
+  .gal-item{height:clamp(190px,50vw,260px)}
   .gal-marquee{--gap:10px}
   .sticky-cta{display:block}
   .hide-sm{display:none}

@@ -286,23 +286,27 @@
   }
 
   // ---------- Auto-scrolling gallery ----------
-  var marquee = $('gal-marquee'), galTrack = $('gal-track'), galToggle = $('gal-toggle');
-  if (marquee && galTrack && !reduceMotion) {
-    var originals = Array.prototype.slice.call(galTrack.children);
-    originals.forEach(function (it) {
-      var copy = it.cloneNode(true);
-      copy.setAttribute('aria-hidden', 'true');
-      var im = copy.querySelector('img'); if (im) im.alt = '';
-      galTrack.appendChild(copy);
+  var marquee = $('gal-marquee'), galToggle = $('gal-toggle');
+  var galTracks = marquee ? Array.prototype.slice.call(marquee.querySelectorAll('.gal-track')) : [];
+  if (marquee && galTracks.length && !reduceMotion) {
+    galTracks.forEach(function (track) {
+      Array.prototype.slice.call(track.children).forEach(function (it) {
+        var copy = it.cloneNode(true);
+        copy.setAttribute('aria-hidden', 'true');
+        var im = copy.querySelector('img'); if (im) im.alt = '';
+        track.appendChild(copy);
+      });
     });
     var setSpeed = function () {
-      // about 50px per second, whatever the screen size
-      galTrack.style.setProperty('--dur', Math.max(30, galTrack.scrollWidth / 2 / 50) + 's');
+      // slow drift: about 28px per second on every screen
+      galTracks.forEach(function (track) {
+        track.style.setProperty('--dur', Math.max(40, track.scrollWidth / 2 / 28) + 's');
+      });
     };
     marquee.classList.add('is-moving');
     setSpeed();
     window.addEventListener('resize', setSpeed);
-    galTrack.querySelectorAll('img').forEach(function (im) { im.addEventListener('load', setSpeed, { once: true }); });
+    marquee.querySelectorAll('img').forEach(function (im) { im.addEventListener('load', setSpeed, { once: true }); });
     if (galToggle) {
       galToggle.hidden = false;
       galToggle.addEventListener('click', function () {
@@ -315,7 +319,7 @@
       new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           marquee.classList.toggle('is-off', !en.isIntersecting);
-          if (en.isIntersecting) galTrack.querySelectorAll('img[loading="lazy"]').forEach(function (im) { im.loading = 'eager'; });
+          if (en.isIntersecting) marquee.querySelectorAll('img[loading="lazy"]').forEach(function (im) { im.loading = 'eager'; });
         });
       }, { rootMargin: '300px 0px' }).observe(marquee);
     }
