@@ -1,0 +1,5 @@
+[
+  { "date": "2026-11-28", "city": "Dallas",  "state": "TX", "venue": "@backyarddtx",    "venueName": "Backyard",        "venueUrl": "https://www.instagram.com/backyarddtx/" },
+  { "date": "2026-12-19", "city": "Austin",  "state": "TX", "venue": "@twinsnightclub", "venueName": "Twins Nightclub", "venueUrl": "https://www.instagram.com/twinsnightclub/" },
+  { "date": "2026-12-26", "city": "Phoenix", "state": "AZ", "venue": "@stadiumphx",     "venueUrl": "https://www.instagram.com/stadiumphx/" }
+]

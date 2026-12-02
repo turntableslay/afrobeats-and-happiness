@@ -1,0 +1,20 @@
+{
+ "name": "Afrobeats & Happiness",
+ "short_name": "A&H",
+ "start_url": "/",
+ "display": "browser",
+ "background_color": "#170F10",
+ "theme_color": "#170F10",
+ "icons": [
+  {
+   "src": "/images/logo.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/images/apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}

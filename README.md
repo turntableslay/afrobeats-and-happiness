@@ -7,8 +7,9 @@ public/                  <- what Cloudflare serves (built by build.py; don't edi
 src/
   index.body.html        <- home page content
   events.body.html       <- events page content (Upcoming / Past tabs)
+  404.body.html          <- not-found page
   partials/              <- shared head + header, Happy List card, footer
-  assets/data/events.js  <- THE EVENT LIST: edit this to add a party
+  assets/data/events.json <- THE EVENT LIST: edit this to add a party
   assets/css/site.css    <- all styles
   assets/js/site.js      <- events rendering, Happy List form, booking form
 worker/index.js          <- Worker entry: serves public/, routes /api/*
@@ -19,21 +20,36 @@ functions/api/
 schema.sql               <- D1 tables
 wrangler.toml            <- Worker config, static assets, D1 binding
 build.py                 <- rebuilds public/ from src/ and images/
+tools/make_brand_images.js <- regenerates images/og.jpg (social preview), logo.png, apple-touch-icon.png
 tools/make_world_map.py  <- regenerates images/world-dots.svg (the drifting map in "Want us in your city?")
 ```
 
 ## Adding a party
 
-Edit `src/assets/data/events.js` and add one line per date:
+Edit `src/assets/data/events.json` and add one entry per date:
 
-```js
-{ date: '2027-01-16', city: 'Houston', state: 'TX', venue: '@venuehandle', venueUrl: 'https://www.instagram.com/venuehandle/',
-  time: '10PM-2AM', note: 'Free RSVP before 11PM', rsvp: 'https://...', tickets: 'https://...', recap: 'https://...' }
+```json
+{ "date": "2027-01-16", "city": "Houston", "state": "TX", "venue": "@venuehandle", "venueName": "Venue Name",
+  "venueUrl": "https://www.instagram.com/venuehandle/", "time": "10PM-2AM", "note": "Free RSVP before 11PM",
+  "tickets": "https://www.eventbrite.com/e/...", "rsvp": "https://...", "recap": "https://..." }
 ```
 
-Then run `python3 build.py`, commit and push. Upcoming vs past is worked out from the date, so a party moves to the Past tab the day after it happens. The home page shows the next three, the hero shows the next one with a countdown, and new cities are added to the Happy List city menu automatically. Without RSVP or ticket links, an upcoming card shows "Get the RSVP link", which pre-selects that city in the Happy List form. `recap` (optional) adds a "See photos" button to a past party.
+Required: `date`, `city`, `state`, `venue`. Then run `python3 build.py`, commit and push.
 
-The world map behind "Want us in your city?" has pulsing pins for Dallas, Austin and Phoenix. To add a city's pin, add it to `pins` in `tools/make_world_map.py` and run `pip install global-land-mask && python3 tools/make_world_map.py images/world-dots.svg`, then `python3 build.py`.
+One file feeds everything: the event cards (written into the HTML so search engines see them without JavaScript), the hero countdown, the ticker, the Happy List city menu, the section-booking list, the FAQ answer to "When is the next party?", the `MusicEvent` structured data, the page titles and descriptions, and `llms.txt`. Upcoming vs past is worked out from the date; the browser re-checks on every visit, and a rebuild refreshes the HTML. `tickets` should be the party's Eventbrite page; without it, buttons use the organizer page.
+
+## SEO and AEO
+
+- **Titles and descriptions** are generated per page from the event list (e.g. "Next: Austin Dec 19 and Phoenix Dec 26").
+- **Canonical, Open Graph and Twitter cards** with `images/og.jpg` (1200x630).
+- **Structured data (JSON-LD):** `Organization`, `WebSite`, `FAQPage` and upcoming `MusicEvent`s on the home page; `CollectionPage`, `BreadcrumbList` and every `MusicEvent` on the events page. Test with Google's Rich Results Test.
+- **Server-rendered content:** event cards, section list and FAQ are in the HTML, so crawlers and AI answer engines read them without running JavaScript.
+- **Crawler files:** `robots.txt` (everything allowed except `/api/`), `sitemap.xml`, and `llms.txt` (a plain summary of the brand, events and FAQ for AI assistants).
+- **Absolute URLs** are written as `__SITE_URL__` and filled in by the Worker with `SITE_URL` (if set) or the live address. Once the custom domain is connected, add `SITE_URL` (e.g. `https://afrobeatsandhappiness.com`) under Settings → Variables: canonical tags then always point to it and `*.workers.dev` redirects there.
+- **API responses** send `X-Robots-Tag: noindex`; unknown URLs get the branded 404 page with a real 404 status.
+- After launch: submit `https://YOUR-DOMAIN/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+
+To change the FAQ, edit the `FAQ` list in `build.py` (it feeds both the page and the `FAQPage` data).
 
 ## How signups work
 
@@ -56,14 +72,14 @@ Already done:
 - GitHub repo connected to a Cloudflare Worker that builds on every push to `main`.
 
 Worker build settings (Settings → Build):
-- Build command: *(empty)*
+- Build command: `python3 build.py` (optional but recommended: refreshes upcoming/past, titles and structured data on every deploy)
 - Deploy command: `npx wrangler deploy`
 - Root directory: `/`
 - The Worker's name in Cloudflare must match `name` in `wrangler.toml` (`afrobeats-and-happiness`).
 
 After the first successful deploy:
 1. Settings → **Variables and Secrets** → add `ADMIN_TOKEN` as a **Secret** (24+ random characters). Optional: `NOTIFY_WEBHOOK`.
-2. Settings → **Domains & Routes** → add the custom domain. Then set `CONFIG.siteUrl` in `src/assets/js/site.js`, run `python3 build.py`, commit and push.
+2. Settings → **Domains & Routes** → add the custom domain. Then add the variable `SITE_URL` (e.g. `https://afrobeatsandhappiness.com`) and set `CONFIG.siteUrl` in `src/assets/js/site.js` to the same value, run `python3 build.py`, commit and push.
 
 Every push to `main` redeploys. Always run `python3 build.py` before committing so `public/` matches `src/`.
 

@@ -1,0 +1,6 @@
+# Search engines and AI answer engines are welcome.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: __SITE_URL__/sitemap.xml

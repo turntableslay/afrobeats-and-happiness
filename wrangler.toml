@@ -2,10 +2,13 @@
 name = "afrobeats-and-happiness"
 main = "worker/index.js"
 compatibility_date = "2025-09-01"
+keep_vars = true   # keep variables set in the dashboard (SITE_URL, NOTIFY_WEBHOOK) across deploys
 
 [assets]
 directory = "./public"
 binding = "ASSETS"
+run_worker_first = true          # lets the Worker fill in absolute URLs and handle /api
+not_found_handling = "404-page"  # serves public/404.html with a 404 status
 
 [[d1_databases]]
 binding = "DB"

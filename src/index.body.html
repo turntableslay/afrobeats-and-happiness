@@ -1,11 +1,11 @@
 <main id="main">
 <section class="hero dots" aria-labelledby="hero-title">
   <div class="hero-collage" aria-hidden="true">
-    <img src="images/hot-girl-club.jpg" alt="">
-    <img src="images/gold-dress.jpg" alt="">
-    <img src="images/staircase.jpg" alt="">
-    <img src="images/banquette.jpg" alt="">
-    <img src="images/gold-dress.jpg" alt="" class="extra">
+    <img src="images/hot-girl-club.jpg" alt="" width="720" height="900" fetchpriority="high">
+    <img src="images/gold-dress.jpg" alt="" width="720" height="900">
+    <img src="images/staircase.jpg" alt="" width="720" height="900">
+    <img src="images/banquette.jpg" alt="" width="720" height="900" loading="lazy">
+    <img src="images/gold-dress.jpg" alt="" width="720" height="900" loading="lazy" class="extra">
   </div>
   <svg class="star hide-sm" viewBox="0 0 100 100" width="40" height="40" style="bottom:60px;left:2%;transform:rotate(-18deg)" aria-hidden="true"><polygon points="50,4 62,38 97,38 69,59 80,94 50,73 20,94 31,59 3,38 38,38" fill="#3A63F0"/></svg>
   <div class="wrap">
@@ -15,9 +15,9 @@
         <span class="row">BEATS<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#F6CE2E" stroke="#2A1C1E" stroke-width="5"/><ellipse cx="37" cy="39" rx="5.5" ry="9" fill="#2A1C1E"/><ellipse cx="63" cy="39" rx="5.5" ry="9" fill="#2A1C1E"/><path d="M28 57 Q50 82 72 57" fill="none" stroke="#2A1C1E" stroke-width="6" stroke-linecap="round"/></svg></span>
         <span class="sub"><span class="amp">&amp;</span>HAPPINESS</span>
       </div>
-      <h1 class="display" id="hero-title">Dance all night.<br>Leave <em>happier.</em></h1>
-      <p class="lede">Afrobeats, R&amp;B, Amapiano and Dancehall on one dance floor. Now landing in more cities.</p>
-      <a class="next-chip" href="events.html" data-next></a>
+      <h1 class="display" id="hero-title"><span class="sr-only">Afrobeats &amp; Happiness: </span>Dance all night.<br>Leave <em>happier.</em></h1>
+      <p class="lede">Afrobeats, R&amp;B, Amapiano and Dancehall on one dance floor. A touring party now in {{CITIES}}.</p>
+      <a class="next-chip" href="events.html" data-next{{NEXT_HIDDEN}}>{{NEXT_CHIP}}</a>
     </div>
 {{JOIN}}
   </div>
@@ -29,7 +29,7 @@
       <h2 class="display" id="up-title">Upcoming</h2>
       <a class="link-arrow" href="events.html">All events</a>
     </div>
-    <div class="events" data-events="preview"></div>
+    <div class="events" data-events="preview">{{EV_PREVIEW}}</div>
   </div>
 </section>
 
@@ -37,7 +37,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2 class="display" id="sound-title">The sound</h2>
-      <p>Four sounds. One dance floor. No standing still.</p>
+      <p>Afrobeats &amp; Happiness is built on four sounds, mixed all night by DJs who keep the floor moving.</p>
     </div>
     <div class="genres-grid">
       <div><span class="n">Afro</span><h3>Afrobeats</h3><p>The heartbeat. Anthems the whole room knows word for word.</p></div>
@@ -92,7 +92,7 @@
     <div class="card">
       <div class="step">
         <h3 class="display" style="font-size:clamp(26px,2.6vw,32px)">Pick your party</h3>
-        <div class="book-list" data-sections></div>
+        <div class="book-list" data-sections>{{SECTIONS}}</div>
         <details class="req">
           <summary>Birthday or group of 10+? Send a request</summary>
           <form id="inquiry" class="step" novalidate>
@@ -121,12 +121,7 @@
 <section class="band faq" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
     <h2 class="display" id="faq-title" style="font-size:clamp(40px,5.6vw,68px);margin-bottom:26px">FAQ</h2>
-    <details open><summary>How do I get in free?</summary><p>Most parties have a limited free RSVP list for early arrival. The Happy List gets the link first.</p></details>
-    <details><summary>How do you pick new cities?</summary><p>We look at Happy List signups. The cities with the most interest get dates first.</p></details>
-    <details><summary>Is there an age limit?</summary><p>21+ with a valid photo ID.</p></details>
-    <details><summary>Is there a dress code?</summary><p>Dress to be seen. Any venue rules are on the ticket page.</p></details>
-    <details><summary>How do I book a section?</summary><p>Sections are sold on Eventbrite with tickets. <a href="#sections">Pick your party</a> and book. For birthdays or groups of 10+, send a request and a host will follow up.</p></details>
-    <details id="faq-privacy"><summary>What do you do with my info?</summary><p>We only use it to send Afrobeats &amp; Happiness news, RSVP links and ticket drops. We never sell it. Texts only go out if you opt in. Reply STOP or unsubscribe any time.</p></details>
+{{FAQ}}
   </div>
 </section>
 

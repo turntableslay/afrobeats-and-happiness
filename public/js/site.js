@@ -44,7 +44,7 @@
   function ticketUrl(e) { return https(e.tickets) || CONFIG.eventbrite; }
   function eventCard(e, isPast) {
     var card = el('article', 'ev' + (isPast ? ' past' : ''));
-    var date = el('div', 'ev-date');
+    var date = el('time', 'ev-date'); date.setAttribute('datetime', e.date);
     date.appendChild(el('span', '', fmt(e.d, { weekday: 'short' }).toUpperCase()));
     date.appendChild(el('b', '', String(e.d.getDate())));
     date.appendChild(el('span', '', fmt(e.d, { month: 'short' }).toUpperCase()));
@@ -53,6 +53,7 @@
     main.appendChild(el('span', 'ev-tag' + (!isPast && n <= 7 ? ' soon' : ''), isPast ? 'Past · ' + e.d.getFullYear() : whenLabel(n)));
     main.appendChild(el('h3', '', place(e)));
     var p = el('p');
+    if (e.venueName) p.appendChild(document.createTextNode(e.venueName + ' · '));
     if (https(e.venueUrl)) p.appendChild(link(e.venue, e.venueUrl, '', true)); else p.appendChild(document.createTextNode(e.venue));
     var extra = [e.time, e.note].filter(Boolean).join(' · ');
     if (extra) p.appendChild(document.createTextNode(' · ' + extra));
@@ -74,6 +75,7 @@
     b.appendChild(t); b.appendChild(link('Join the Happy List', '#join', 'btn btn-sm')); return b;
   }
   document.querySelectorAll('[data-events]').forEach(function (box) {
+    box.textContent = '';
     var kind = box.getAttribute('data-events');
     var list = kind === 'past' ? past : kind === 'preview' ? upcoming.slice(0, 3) : upcoming;
     if (!list.length) {
@@ -84,6 +86,7 @@
   });
   // Book-a-section list
   document.querySelectorAll('[data-sections]').forEach(function (box) {
+    box.textContent = '';
     if (!upcoming.length) { box.appendChild(link('See sections on Eventbrite', CONFIG.eventbrite, 'btn', true)); return; }
     upcoming.forEach(function (e) {
       var row = el('div', 'book-row');
@@ -95,12 +98,14 @@
     box.appendChild(el('p', 'fine', 'Booking opens on Eventbrite in a new tab.'));
   });
   document.querySelectorAll('[data-count]').forEach(function (c) { c.textContent = String((c.getAttribute('data-count') === 'past' ? past : upcoming).length); });
-  document.querySelectorAll('[data-been]').forEach(function (b) { eventCities.forEach(function (c) { b.appendChild(el('span', '', c)); }); });
+  document.querySelectorAll('[data-been]').forEach(function (b) { b.textContent = ''; eventCities.forEach(function (c) { b.appendChild(el('span', '', c)); }); });
   var chip = document.querySelector('[data-next]');
   if (chip) {
     var nx = upcoming[0];
+    chip.textContent = '';
     if (!nx) chip.hidden = true;
     else {
+      chip.hidden = false;
       var when = el('span', 'when'); when.appendChild(el('span', '', fmt(nx.d, { month: 'short' }).toUpperCase())); when.appendChild(el('b', '', String(nx.d.getDate())));
       var txt = el('span', 'txt'); txt.appendChild(el('small', '', 'Next party · ' + whenLabel(daysUntil(nx.d)))); txt.appendChild(el('strong', '', place(nx) + ' · ' + nx.venue));
       chip.appendChild(when); chip.appendChild(txt); chip.setAttribute('aria-label', 'Next party: ' + place(nx) + ', ' + fmt(nx.d, { weekday: 'long', month: 'long', day: 'numeric' }) + ', ' + nx.venue + '. See all events.');
