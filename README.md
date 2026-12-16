@@ -113,3 +113,17 @@ npx wrangler dev
 - The Eventbrite organizer page in `CONFIG.eventbrite` (currently Culture Curators)
 - Privacy wording in the FAQ; a full privacy policy page is recommended before running paid ads or SMS
 - SMS consent copy reviewed against your SMS provider's requirements
+
+## City ad landing pages (Meta Ads)
+
+Every tour city in `src/assets/data/tour-cities.json` gets its own page at `/<slug>` (for example `/atlanta`, `/new-york`, `/washington-dc`). Each page has its own headline, copy, photos, FAQ and a Happy List form already set to that city. The page switches itself by date:
+
+- **Coming soon** (no date yet): collects interest for that city.
+- **Tickets on sale** (an upcoming event in `events.json` for that city): shows the date, venue and Eventbrite button; the header and closing buttons become "Get tickets".
+- **Back soon** (only past events): collects interest for the next date.
+
+To add a city: add a row to `tour-cities.json` (`city` must match the name used in `events.json` and the form's city list in `site.js`).
+
+**Meta Pixel:** in Cloudflare, add a variable `META_PIXEL_ID` (digits only) to the Worker. No code change is needed. Pages then send `PageView`, `ViewContent` (city pages), `Lead` (Happy List signup, with the referral code as the event ID) and `InitiateCheckout` (any Eventbrite click).
+
+**Ad links:** use `https://afrobeatsandhappiness.com/atlanta?utm_source=facebook&utm_medium=paid&utm_campaign=atl-interest&utm_content={{ad.name}}`. Each signup stores `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `fbclid` and the `landing` page (first touch). `/api/results` shows signups by landing page and ad; the CSV export includes the new columns. Eventbrite links get an `aff=` code (for example `facebook-atlanta`) so Eventbrite's sales report shows which page sold the tickets.

@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS signups (
   utm_source     TEXT,
   utm_medium     TEXT,
   utm_campaign   TEXT,
+  utm_content    TEXT,                        -- which ad / creative (first touch)
+  fbclid         TEXT,                        -- Meta click id from the ad (first touch)
+  landing        TEXT,                        -- page they signed up on: 'home', 'events' or a city slug like 'atlanta'
   geo_country    TEXT,
   geo_region     TEXT,
   created_at     TEXT NOT NULL DEFAULT (datetime('now')),
@@ -40,3 +43,8 @@ CREATE TABLE IF NOT EXISTS inquiries (
   utm_campaign   TEXT,
   created_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Existing databases (added Dec 2026):
+--   ALTER TABLE signups ADD COLUMN utm_content TEXT;
+--   ALTER TABLE signups ADD COLUMN fbclid TEXT;
+--   ALTER TABLE signups ADD COLUMN landing TEXT;

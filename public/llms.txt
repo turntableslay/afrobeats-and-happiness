@@ -8,6 +8,31 @@
 - [Tickets and sections on Eventbrite](https://www.eventbrite.com/o/culture-curators-18451732276)
 - [Instagram](https://www.instagram.com/afrobeatsandhappiness/)
 
+## City pages
+- [Atlanta](__SITE_URL__/atlanta): date, venue and tickets when confirmed; Happy List signup for Atlanta
+- [Austin](__SITE_URL__/austin): date, venue and tickets when confirmed; Happy List signup for Austin
+- [Charlotte](__SITE_URL__/charlotte): date, venue and tickets when confirmed; Happy List signup for Charlotte
+- [Chicago](__SITE_URL__/chicago): date, venue and tickets when confirmed; Happy List signup for Chicago
+- [Columbus](__SITE_URL__/columbus): date, venue and tickets when confirmed; Happy List signup for Columbus
+- [Dallas](__SITE_URL__/dallas): date, venue and tickets when confirmed; Happy List signup for Dallas
+- [Detroit](__SITE_URL__/detroit): date, venue and tickets when confirmed; Happy List signup for Detroit
+- [Houston](__SITE_URL__/houston): date, venue and tickets when confirmed; Happy List signup for Houston
+- [Kansas City](__SITE_URL__/kansas-city): date, venue and tickets when confirmed; Happy List signup for Kansas City
+- [Los Angeles](__SITE_URL__/los-angeles): date, venue and tickets when confirmed; Happy List signup for Los Angeles
+- [Miami](__SITE_URL__/miami): date, venue and tickets when confirmed; Happy List signup for Miami
+- [Minneapolis](__SITE_URL__/minneapolis): date, venue and tickets when confirmed; Happy List signup for Minneapolis
+- [Nashville](__SITE_URL__/nashville): date, venue and tickets when confirmed; Happy List signup for Nashville
+- [New York](__SITE_URL__/new-york): date, venue and tickets when confirmed; Happy List signup for New York
+- [Orlando](__SITE_URL__/orlando): date, venue and tickets when confirmed; Happy List signup for Orlando
+- [Philadelphia](__SITE_URL__/philadelphia): date, venue and tickets when confirmed; Happy List signup for Philadelphia
+- [Phoenix](__SITE_URL__/phoenix): date, venue and tickets when confirmed; Happy List signup for Phoenix
+- [Portland](__SITE_URL__/portland): date, venue and tickets when confirmed; Happy List signup for Portland
+- [San Diego](__SITE_URL__/san-diego): date, venue and tickets when confirmed; Happy List signup for San Diego
+- [San Francisco](__SITE_URL__/san-francisco): date, venue and tickets when confirmed; Happy List signup for San Francisco
+- [Seattle](__SITE_URL__/seattle): date, venue and tickets when confirmed; Happy List signup for Seattle
+- [Tampa](__SITE_URL__/tampa): date, venue and tickets when confirmed; Happy List signup for Tampa
+- [Washington, DC](__SITE_URL__/washington-dc): date, venue and tickets when confirmed; Happy List signup for Washington, DC
+
 ## Upcoming events (as of 2026-12-15)
 - Sat, Dec 19, 2026 · Austin, TX · Twins Nightclub (@twinsnightclub) · Tickets and sections: https://www.eventbrite.com/e/afrobeats-happiness-austintx-tickets-2003944827925
 - Sat, Dec 26, 2026 · Phoenix, AZ · Stadium Sports Bar & Lounge (@stadiumphx) · Tickets and sections: https://www.eventbrite.com/e/afrobeats-happiness-phoenixaz-tickets-2004464769083

@@ -13,6 +13,18 @@
     'Seattle', 'Tampa', 'Washington, DC'];
   var WRITE_IN = '__writein__';
   var $ = function (id) { return document.getElementById(id); };
+  var PAGE_CITY = document.body.getAttribute('data-city') || '';
+  var PAGE_SLUG = document.body.getAttribute('data-slug') || '';
+  // Ad attribution: first touch this session (utm_* and Meta's fbclid), plus the page they landed on.
+  var ATTR = (function () {
+    var saved = null; try { saved = JSON.parse(sessionStorage.getItem('aah_attr') || 'null'); } catch (e) {}
+    var q = new URLSearchParams(location.search), pick = function (k) { return (q.get(k) || '').slice(0, 200); };
+    var now = { source: pick('utm_source'), medium: pick('utm_medium'), campaign: pick('utm_campaign'), content: pick('utm_content'),
+      fbclid: pick('fbclid'), landing: PAGE_SLUG || (location.pathname.replace(/^\/|\.html$/g, '') || 'home') };
+    var a = saved && (saved.source || saved.fbclid) && !(now.source || now.fbclid) ? saved : now;
+    if (!saved || now.source || now.fbclid) { try { sessionStorage.setItem('aah_attr', JSON.stringify(a)); } catch (e) {} }
+    return a;
+  })();
   var inFrame = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -77,6 +89,12 @@
   document.querySelectorAll('[data-events]').forEach(function (box) {
     box.textContent = '';
     var kind = box.getAttribute('data-events');
+    if (kind === 'city') {
+      var mine = upcoming.filter(function (e) { return e.city === PAGE_CITY; });
+      box.hidden = !mine.length;
+      mine.forEach(function (e) { box.appendChild(eventCard(e, false)); });
+      return;
+    }
     var list = kind === 'past' ? past : kind === 'preview' ? upcoming.slice(0, 3) : upcoming;
     if (!list.length) {
       box.appendChild(kind === 'past' ? emptyBlock('No past parties listed yet.', 'Check Instagram for recaps.') : emptyBlock('No dates announced right now.', 'The Happy List hears about the next city first.'));
@@ -189,8 +207,8 @@
 
     var params = new URLSearchParams(location.search);
     var ref = (params.get('ref') || '').toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(ref)) ref = '';
-    var utm = { source: params.get('utm_source') || '', medium: params.get('utm_medium') || '', campaign: params.get('utm_campaign') || '' };
-    prefill(params.get('city'));
+    var utm = { source: ATTR.source, medium: ATTR.medium, campaign: ATTR.campaign, content: ATTR.content };
+    prefill(params.get('city') || PAGE_CITY);
 
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('[data-join-city]');
@@ -211,9 +229,10 @@
       if (!ok) { var f = document.querySelector('#step1 [aria-invalid="true"]'); if (f) f.focus(); return; }
       state.name = $('first').value.trim(); state.city = city === WRITE_IN ? writein : city;
       var btn = $('step1-btn'); busy(btn, true, 'Adding you…');
-      post(CONFIG.signupEndpoint, { stage: 'signup', firstName: state.name, email: email, city: city === WRITE_IN ? 'Write-in' : city, writeIn: city === WRITE_IN ? writein : '', ageOk: true, ref: ref, utm: utm, website: $('website').value })
+      post(CONFIG.signupEndpoint, { stage: 'signup', firstName: state.name, email: email, city: city === WRITE_IN ? 'Write-in' : city, writeIn: city === WRITE_IN ? writein : '', ageOk: true, ref: ref, utm: utm, fbclid: ATTR.fbclid, landing: ATTR.landing, website: $('website').value })
         .then(function (data) {
           state.preview = !!data.preview; state.token = data.token || null; state.code = data.code || fakeCode();
+          track('Lead', { content_name: city === WRITE_IN ? 'Write-in' : city, content_category: ATTR.landing }, state.code);
           $('s2-city').textContent = state.city;
           $('step1').hidden = true; $('step2').hidden = false; $('phone').focus({ preventScroll: true });
           $('join').scrollIntoView({ block: 'start' });
@@ -284,6 +303,48 @@
     var qd = $('q-date');
     if (qd) upcoming.forEach(function (e) { var o = document.createElement('option'); o.value = place(e) + ' · ' + e.date; o.textContent = place(e) + ' · ' + fmt(e.d, { weekday: 'short', month: 'short', day: 'numeric' }); qd.insertBefore(o, qd.lastElementChild); });
   }
+
+  // ---------- City landing pages: keep the status, header and closing buttons in step with the date ----------
+  if (PAGE_CITY) {
+    var cityNext = upcoming.filter(function (e) { return e.city === PAGE_CITY; })[0];
+    var cityPast = past.some(function (e) { return e.city === PAGE_CITY; });
+    var kick = document.querySelector('#city-kicker span');
+    if (kick) kick.textContent = cityNext ? 'Tickets on sale' : cityPast ? 'Back soon' : 'Coming soon';
+    [['head-cta', 'Get tickets', 'Join the list'], ['final-cta', 'Get tickets', 'Join the ' + PAGE_CITY + ' list']].forEach(function (b) {
+      var a = $(b[0]); if (!a) return;
+      if (cityNext) { a.href = ticketUrl(cityNext); a.target = '_blank'; a.rel = 'noopener'; a.textContent = b[1]; }
+      else { a.href = '#join'; a.removeAttribute('target'); a.textContent = b[2]; }
+    });
+  }
+
+  // ---------- Meta Pixel (only when META_PIXEL_ID is set on the Worker) ----------
+  var pixelId = (document.querySelector('meta[name="aah-pixel"]') || {}).content || '';
+  function track(name, params, eventId) {
+    if (!window.fbq) return;
+    try { window.fbq('track', name, params || {}, eventId ? { eventID: String(eventId) } : undefined); } catch (e) {}
+  }
+  if (/^\d{6,20}$/.test(pixelId)) {
+    /* Standard Meta Pixel loader */
+    !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v;
+      s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', pixelId);
+    window.fbq('track', 'PageView');
+    if (PAGE_CITY) track('ViewContent', { content_name: PAGE_CITY, content_category: upcoming.some(function (e) { return e.city === PAGE_CITY; }) ? 'on sale' : 'interest' });
+  }
+  // Ticket clicks: tell Meta, and tag the Eventbrite link so Eventbrite reports which page/ad sold it.
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href*="eventbrite."]');
+    if (!a) return;
+    try {
+      var u = new URL(a.href);
+      if (!u.searchParams.get('aff')) {
+        var aff = ((ATTR.source || 'site') + '-' + (PAGE_SLUG || ATTR.landing || 'home')).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+        u.searchParams.set('aff', aff); a.href = u.toString();
+      }
+    } catch (e) {}
+    track('InitiateCheckout', { content_name: PAGE_CITY || (a.getAttribute('aria-label') || 'tickets'), content_category: ATTR.landing });
+  }, true);
 
   // ---------- Footer "Book a section": always the next party's Eventbrite page ----------
   var footBook = $('foot-book');

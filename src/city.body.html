@@ -1,0 +1,75 @@
+<main id="main">
+<section class="hero dots city-hero" aria-labelledby="hero-title">
+  <div class="hero-collage" aria-hidden="true">{{C_COLLAGE}}</div>
+  <div class="wrap">
+    <div class="pitch">
+      <p class="city-kicker" id="city-kicker"><i aria-hidden="true"></i><span>{{C_KICKER}}</span></p>
+      <h1 class="display city-title" id="hero-title"><span class="city-pre">Afrobeats &amp; Happiness</span><span class="city-name">{{C_CITY}}</span></h1>
+      <p class="lede">{{C_LINE}}</p>
+      <div class="events city-events" data-events="city"{{C_EV_HIDDEN}}>{{C_EVENTS}}</div>
+      <ul class="perks">
+        <li><b>First to know.</b> The {{C_CITY}} date and venue go to the list before anywhere else.</li>
+        <li><b>Early access.</b> Free RSVP links and first dibs on tickets and sections.</li>
+        <li><b>Your vote counts.</b> Cities with the most signups get dates first.</li>
+      </ul>
+    </div>
+{{JOIN}}
+  </div>
+</section>
+
+<section class="band sound" aria-labelledby="night-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display" id="night-title">The night</h2>
+      <p>Four sounds on one dance floor, mixed all night by DJs who keep it moving. 21+. Dress to be seen.</p>
+    </div>
+    <div class="genres-grid">
+      <div><span class="n">Afro</span><h3>Afrobeats</h3><p>The heartbeat. Anthems the whole room knows word for word.</p></div>
+      <div><span class="n">Smooth</span><h3>R&amp;B</h3><p>Sing-along moments, throwbacks and new soul.</p></div>
+      <div><span class="n">Log drums</span><h3>Amapiano</h3><p>Slow builds and the dance moves everyone learns by Monday.</p></div>
+      <div><span class="n">Island</span><h3>Dancehall</h3><p>Big riddims, bigger energy. Wine time.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display" id="gallery-title">Past parties</h2>
+      <div class="gal-controls">
+        <button class="gal-btn" type="button" id="gal-toggle" aria-controls="gal-marquee" aria-pressed="false" aria-label="Pause photo scroll" hidden><svg class="i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><svg class="i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <div class="gal-marquee" id="gal-marquee" role="region" aria-label="Past party photos" tabindex="0">
+      <div class="gal-track">
+{{C_GALLERY}}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band steps-band" aria-labelledby="how-title">
+  <div class="wrap">
+    <h2 class="display" id="how-title">{{C_HOW_TITLE}}</h2>
+    <ol class="steps">
+      <li><span class="mono">01</span><h3>Join the list</h3><p>Free, takes 20 seconds. Pick {{C_CITY}} and you're counted.</p></li>
+      <li><span class="mono">02</span><h3>Get the drop</h3><p>Date, venue and ticket link hit your inbox, and your phone if you opt in.</p></li>
+      <li><span class="mono">03</span><h3>Pull up</h3><p>Grab tickets or a section on Eventbrite, bring your people and dress to be seen.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <h2 class="display" id="faq-title" style="font-size:clamp(40px,5.6vw,68px);margin-bottom:26px">{{C_CITY}} FAQ</h2>
+{{C_FAQ}}
+  </div>
+</section>
+
+<section class="final" aria-labelledby="final-title">
+  <div class="wrap">
+    <h2 class="display" id="final-title">{{C_FINAL}}</h2>
+    {{C_FINAL_CTA}}
+  </div>
+</section>
+</main>

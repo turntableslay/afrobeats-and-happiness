@@ -5,12 +5,14 @@
 //   so the same build works on workers.dev and on the custom domain.
 // - With SITE_URL set (e.g. https://afrobeatsandhappiness.com), visits on *.workers.dev or www are redirected there.
 // - /lander (GoDaddy's old parked page) redirects to the homepage.
+// - __META_PIXEL_ID__ in pages is filled from the META_PIXEL_ID variable, so the Meta Pixel turns on without a code change.
 import * as signup from '../functions/api/signup.js';
 import * as inquiry from '../functions/api/inquiry.js';
 import * as results from '../functions/api/results.js';
 
 const routes = { '/api/signup': signup, '/api/inquiry': inquiry, '/api/results': results };
 const TOKEN = '__SITE_URL__';
+const PIXEL_TOKEN = '__META_PIXEL_ID__'; // replaced with env.META_PIXEL_ID (digits only), or blank
 const TEXT = /^(text\/(html|plain|xml|css)|application\/(xml|json|manifest\+json|javascript)|image\/svg\+xml)/;
 
 export default {
@@ -44,10 +46,11 @@ export default {
     const type = res.headers.get('content-type') || '';
     if (!TEXT.test(type) || res.status === 204 || res.status === 304 || request.method === 'HEAD') return res;
     const text = await res.text();
-    if (!text.includes(TOKEN)) return new Response(text, res);
+    if (!text.includes(TOKEN) && !text.includes(PIXEL_TOKEN)) return new Response(text, res);
+    const pixel = /^\d{6,20}$/.test(String(env.META_PIXEL_ID || '').trim()) ? String(env.META_PIXEL_ID).trim() : '';
     const headers = new Headers(res.headers);
     headers.delete('content-length');
     headers.delete('etag');
-    return new Response(text.split(TOKEN).join(site), { status: res.status, statusText: res.statusText, headers });
+    return new Response(text.split(TOKEN).join(site).split(PIXEL_TOKEN).join(pixel), { status: res.status, statusText: res.statusText, headers });
   }
 };

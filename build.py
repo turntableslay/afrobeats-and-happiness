@@ -176,6 +176,72 @@ pages = {
         canonical=SITE + '/', body='404.body.html', cur='', graph=[org], noindex=True),
 }
 
+
+# ---------- city ad landing pages (one per tour city; see src/assets/data/tour-cities.json) ----------
+TOUR = json.loads((src / 'assets/data/tour-cities.json').read_text())
+GALLERY = re.findall(r'^\s*<figure class="gal-item[^\n]*</figure>$', (src / 'index.body.html').read_text(), flags=re.M)
+PORTRAITS = [m for m in re.findall(r'images/([a-z0-9-]+)\.jpg" alt="[^"]*" width="880"', (src / 'index.body.html').read_text())]
+PORTRAITS = list(dict.fromkeys(PORTRAITS))
+def city_place(c): return c['city'] if ',' in c['city'] else f"{c['city']}, {c['state']}"
+def city_page(i, c):
+    name, slug = c['city'], c['slug']
+    ups = [e for e in upcoming if e['city'] == name]
+    pasts = [e for e in past if e['city'] == name]
+    mode = 'onsale' if ups else 'back' if pasts else 'soon'
+    e = ups[0] if ups else None
+    n = len(PORTRAITS)
+    collage = ''.join(f'<img src="images/{PORTRAITS[(i * 3 + k) % n]}.jpg" alt="" width="880" height="1100"'
+                      + (' fetchpriority="high"' if k == 0 else ' loading="lazy"') + (' class="extra"' if k == 4 else '') + '>' for k in range(5))
+    g = len(GALLERY)
+    gallery = '\n'.join(GALLERY[(i * 5 + k) % g].replace(' decoding="async"', ' loading="lazy" decoding="async"').replace('loading="lazy" loading="lazy"', 'loading="lazy"') for k in range(12))
+    kicker = {'onsale': 'Tickets on sale', 'back': 'Back soon', 'soon': 'Coming soon'}[mode]
+    if e:
+        when_a = f'{esc(name)} is on: {esc(long_date(e["d"]))} at {esc(venue_label(e))}. Tickets and sections are on <a href="{esc(ticket(e))}" target="_blank" rel="noopener">Eventbrite</a>.'
+    elif pasts:
+        when_a = f'We last partied in {esc(name)} on {esc(long_date(pasts[0]["d"]))}. The next date goes to the {esc(name)} Happy List first.'
+    else:
+        when_a = f'No {esc(name)} date yet. Cities with the most Happy List signups get dates first, and the list hears before anyone else. Join and share your invite link to move {esc(name)} up.'
+    faq = [
+        (f'When is Afrobeats & Happiness coming to {name}?', when_a),
+        ('What music do you play?', f'{GENRES}, mixed all night by DJs who keep the floor moving.'),
+        ('How much are tickets?', 'Prices are on Eventbrite once a date is live. Happy List members get early tickets and free RSVP links first, when a party has them.'),
+        ('Can I book a section or table?', 'Yes. Sections are sold on Eventbrite with the tickets. For birthdays or groups of 10+, send a request from our <a href="index.html#sections">home page</a> and a host will follow up.'),
+        ('Is there an age limit or dress code?', '21+ with a valid photo ID. Dress to be seen. Any venue rules are on the ticket page.'),
+        ('What do you do with my info?', 'We only use it to send Afrobeats &amp; Happiness news, RSVP links and ticket drops. We never sell it. Texts only go out if you opt in. Reply STOP or unsubscribe any time.'),
+    ]
+    faq = [(q.replace('&', '&amp;'), a) for q, a in faq]
+    faq_block = '\n'.join(f'    <details{" open" if j == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for j, (q, a) in enumerate(faq))
+    tix_btn = lambda cls, label: f'<a class="{cls}" id="{{ID}}" href="{esc(ticket(e))}" target="_blank" rel="noopener">{label}</a>'
+    if mode == 'onsale':
+        final, final_cta = f'See you in<br>{esc(name)}.', tix_btn('btn btn-dark btn-xl', 'Get tickets').replace('{ID}', 'final-cta')
+        head_cta = tix_btn('btn btn-sm', 'Get tickets').replace('{ID}', 'head-cta')
+    else:
+        final = f'Put {esc(name)}<br>on the map.' if mode == 'soon' else f'{esc(name)},<br>round two?'
+        final_cta = f'<a class="btn btn-dark btn-xl" id="final-cta" href="#join">Join the {esc(name)} list</a>'
+        head_cta = '<a class="btn btn-sm" id="head-cta" href="#join">Join the list</a>'
+    url = f'{SITE}/{slug}'
+    if e:
+        title = f'Afrobeats & Happiness {name} · {e["d"]:%b} {e["d"].day} | Tickets & Sections'
+        desc = f'{GENRES} in {city_place(c)} on {long_date(e["d"])} at {venue_label(e)}. Tickets and sections on Eventbrite. 21+.'
+    else:
+        title = f'Afrobeats & Happiness {name} | Afrobeats, Amapiano & Dancehall in {city_place(c)}'
+        desc = f'Afrobeats & Happiness is coming to {name}. Join the free {name} Happy List for the date, venue, free RSVPs and early tickets. {GENRES}. 21+.'
+    graph = [org, website,
+             {'@type': 'WebPage', '@id': url + '#webpage', 'url': url, 'name': title, 'isPartOf': {'@id': SITE_ID}, 'about': {'@id': ORG_ID}},
+             {'@type': 'FAQPage', '@id': url + '#faq', 'mainEntity': [{'@type': 'Question', 'name': strip(q), 'acceptedAnswer': {'@type': 'Answer', 'text': strip(a)}} for q, a in faq]}
+             ] + [event_ld(x) for x in ups]
+    fills_c = {
+        '{{C_COLLAGE}}': collage, '{{C_KICKER}}': kicker, '{{C_CITY}}': esc(name), '{{C_LINE}}': esc(c['line']),
+        '{{C_EVENTS}}': ''.join(event_card(x, False) for x in ups), '{{C_EV_HIDDEN}}': '' if ups else ' hidden',
+        '{{C_GALLERY}}': gallery, '{{C_FAQ}}': faq_block, '{{C_FINAL}}': final, '{{C_FINAL_CTA}}': final_cta,
+        '{{C_HOW_TITLE}}': {'onsale': 'How it works', 'back': 'Catch the next one', 'soon': f'How {esc(name)} gets a date'}[mode],
+    }
+    return dict(title=title, og_title=f'Afrobeats & Happiness {name}', desc=desc, canonical=url, body='city.body.html', cur='',
+                graph=graph, city=c, mode=mode, head_cta=head_cta, fills=fills_c)
+for i, c in enumerate(TOUR):
+    pages[c['slug'] + '.html'] = city_page(i, c)
+CITY_SLUGS = [c['slug'] for c in TOUR]
+
 part = lambda n: (src / 'partials' / n).read_text()
 chip_inner, chip_attr = next_chip()
 def foot_book():
@@ -206,12 +272,24 @@ for name, p in pages.items():
                  '{{SITE}}': SITE, '{{CUR_EVENTS}}': p['cur'], '{{JSONLD}}': jsonld(p['graph'])}.items():
         head = head.replace(k, v)
     if p.get('noindex'): head = head.replace('content="index, follow, max-image-preview:large"', 'content="noindex"')
-    body = (src / p['body']).read_text().replace('{{JOIN}}', part('join.html'))
+    join = part('join.html')
+    if p.get('city'):
+        c = p['city']
+        head = re.sub(r'\s*<nav class="nav".*?</nav>', '', head, flags=re.S)   # ad landing pages: no menu to leak clicks
+        head = head.replace('<a class="btn btn-sm" href="#join">Join the Happy List</a>', p['head_cta'])
+        head = head.replace('<body>', f'<body class="city-page" data-city="{esc(c["city"])}" data-slug="{c["slug"]}">')
+        join = join.replace('<h2 class="display">Join the Happy List</h2>', f'<h2 class="display">Join the {esc(c["city"])} Happy List</h2>')
+        note = (f'Get ticket drops, RSVP links and the next {esc(c["city"])} date first.' if p['mode'] == 'onsale'
+                else f'Be first to know when we land in {esc(c["city"])}. RSVP links and early tickets go to the list first.')
+        join = join.replace('Be first to know when we land in your city. RSVP links and early tickets go to the list first.', note)
+    body = (src / p['body']).read_text().replace('{{JOIN}}', join)
+    for k, v in p.get('fills', {}).items(): body = body.replace(k, v)
     doc = head + body + part('footer.html')
     for k, v in fills.items(): doc = doc.replace(k, v)
     for f, h in VER.items(): doc = doc.replace(f + '"', f + '?v=' + h + '"')
     if not PREVIEW:
         doc = doc.replace('href="events.html', 'href="/events').replace('href="index.html', 'href="/')
+        doc = re.sub(r'href="(' + '|'.join(CITY_SLUGS) + r')\.html', r'href="/\1', doc)
         doc = doc.replace('href="css/', 'href="/css/').replace('src="js/', 'src="/js/').replace('src="data/', 'src="/data/') \
                  .replace('href="images/', 'href="/images/').replace('src="images/', 'src="/images/').replace('href="site.webmanifest', 'href="/site.webmanifest')
     left = re.findall(r'\{\{[A-Z_]+\}\}', doc)
@@ -237,6 +315,7 @@ Sitemap: {SITE}/sitemap.xml
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>{SITE}/</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>{SITE}/events</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+{chr(10).join(f'  <url><loc>{SITE}/{s}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>' for s in CITY_SLUGS)}
 </urlset>
 """)
 def ev_line(e):
@@ -252,6 +331,9 @@ def ev_line(e):
 - [Events]({SITE}/events): upcoming and past parties with dates, cities and venues
 - [Tickets and sections on Eventbrite]({EVENTBRITE})
 - [Instagram]({INSTAGRAM})
+
+## City pages
+{chr(10).join(f'- [{c["city"]}]({SITE}/{c["slug"]}): date, venue and tickets when confirmed; Happy List signup for {c["city"]}' for c in TOUR)}
 
 ## Upcoming events (as of {TODAY})
 {chr(10).join(ev_line(e) for e in upcoming) or '- New dates are announced to the Happy List first.'}
@@ -277,4 +359,4 @@ def ev_line(e):
 /js/*
   Cache-Control: public, max-age=3600
 """)
-print('built', TODAY, '| upcoming:', [e['city'] for e in upcoming], '| past:', [e['city'] for e in past], '| site:', SITE)
+print('built', TODAY, '| city pages:', len(TOUR), '| upcoming:', [e['city'] for e in upcoming], '| past:', [e['city'] for e in past], '| site:', SITE)

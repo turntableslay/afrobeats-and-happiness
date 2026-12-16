@@ -32,21 +32,34 @@ export async function onRequestPost({ request, env }) {
 
   const ref = /^[A-Z0-9]{6}$/.test(String(body.ref || '')) ? String(body.ref) : null;
   const utm = body.utm || {};
-  const row = await env.DB.prepare(
-    `INSERT INTO signups (token, code, email, first_name, age_ok, ref_by, utm_source, utm_medium, utm_campaign, geo_country, geo_region, city, write_in)
-     VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
-     ON CONFLICT(email) DO UPDATE SET
+  const fbclid = clean(body.fbclid, 200) || null;
+  const landing = /^[a-z0-9-]{1,40}$/.test(String(body.landing || '')) ? String(body.landing) : null;
+  const base = [
+    crypto.randomUUID(), randomCode(6), email, clean(body.firstName, 60) || null, ref,
+    clean(utm.source, 80) || null, clean(utm.medium, 80) || null, clean(utm.campaign, 120) || null,
+    request.cf?.country || null, request.cf?.regionCode || null, city, city === 'Write-in' ? writeIn : null
+  ];
+  const upsert = `ON CONFLICT(email) DO UPDATE SET
        first_name = COALESCE(NULLIF(excluded.first_name, ''), signups.first_name),
        city = excluded.city,
        write_in = excluded.write_in,
        signups_count = signups.signups_count + 1,
        updated_at = datetime('now')
-     RETURNING token, code`
-  ).bind(
-    crypto.randomUUID(), randomCode(6), email, clean(body.firstName, 60) || null, ref,
-    clean(utm.source, 80) || null, clean(utm.medium, 80) || null, clean(utm.campaign, 120) || null,
-    request.cf?.country || null, request.cf?.regionCode || null, city, city === 'Write-in' ? writeIn : null
-  ).first();
+     RETURNING token, code`;
+  let row;
+  try {
+    // utm_content / fbclid / landing keep the FIRST ad and page that brought this person in (not overwritten on repeat signups).
+    row = await env.DB.prepare(
+      `INSERT INTO signups (token, code, email, first_name, age_ok, ref_by, utm_source, utm_medium, utm_campaign, geo_country, geo_region, city, write_in, utm_content, fbclid, landing)
+       VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15) ${upsert}`
+    ).bind(...base, clean(utm.content, 120) || null, fbclid, landing).first();
+  } catch (err) {
+    if (!/no column|has no column/i.test(String(err && err.message))) throw err;
+    row = await env.DB.prepare(
+      `INSERT INTO signups (token, code, email, first_name, age_ok, ref_by, utm_source, utm_medium, utm_campaign, geo_country, geo_region, city, write_in)
+       VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12) ${upsert}`
+    ).bind(...base).first();
+  }
 
   return json({ ok: true, token: row.token, code: row.code });
 }
