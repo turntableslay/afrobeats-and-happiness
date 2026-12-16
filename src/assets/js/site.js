@@ -285,6 +285,20 @@
     if (qd) upcoming.forEach(function (e) { var o = document.createElement('option'); o.value = place(e) + ' · ' + e.date; o.textContent = place(e) + ' · ' + fmt(e.d, { weekday: 'short', month: 'short', day: 'numeric' }); qd.insertBefore(o, qd.lastElementChild); });
   }
 
+  // ---------- Footer "Book a section": always the next party's Eventbrite page ----------
+  var footBook = $('foot-book');
+  if (footBook) {
+    if (upcoming.length) {
+      var nb = upcoming[0];
+      footBook.href = ticketUrl(nb);
+      footBook.target = '_blank'; footBook.rel = 'noopener';
+      footBook.setAttribute('aria-label', 'Book a section for ' + nb.city + ', ' + fmt(nb.d, { weekday: 'short', month: 'short', day: 'numeric' }) + ' on Eventbrite');
+    } else {
+      footBook.removeAttribute('target'); footBook.removeAttribute('aria-label');
+      footBook.href = (location.pathname.replace(/\/+$/, '') === '' || /index\.html$/.test(location.pathname)) ? '#sections' : 'index.html#sections';
+    }
+  }
+
   // ---------- Interactive city map ----------
   var mapPins = $('map-pins'), mapCard = $('map-card'), XY = window.AAH_CITY_XY || {};
   if (mapPins && mapCard) {

@@ -178,7 +178,14 @@ pages = {
 
 part = lambda n: (src / 'partials' / n).read_text()
 chip_inner, chip_attr = next_chip()
+def foot_book():
+    if not upcoming: return 'index.html#sections', ''
+    e = upcoming[0]
+    return esc(ticket(e)), f' target="_blank" rel="noopener" aria-label="Book a section for {esc(e["city"])}, {e["d"]:%a %b} {e["d"].day} on Eventbrite"'
+FOOT_HREF, FOOT_ATTR = foot_book()
+
 fills = {
+    '{{FOOT_BOOK}}': FOOT_HREF, '{{FOOT_BOOK_ATTR}}': FOOT_ATTR,
     '{{MAP_PINS}}': map_pins(), '{{MAP_CARD}}': map_card(),
     '{{CITIES}}': esc(join_words(cities)), '{{EV_PREVIEW}}': ev_list('preview'), '{{EV_UPCOMING}}': ev_list('upcoming'),
     '{{EV_PAST}}': ev_list('past'), '{{SECTIONS}}': sections_list(), '{{NEXT_CHIP}}': chip_inner, '{{NEXT_HIDDEN}}': chip_attr,
